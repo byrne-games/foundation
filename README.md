@@ -14,3 +14,17 @@ Licensed under either of
 - MIT license ([LICENSE-MIT](LICENSE-MIT))
 
 at your option.
+
+## Development
+
+Everything runs inside the `gamedev` distrobox:
+
+```sh
+distrobox assemble create --file distrobox.ini
+distrobox enter gamedev
+cargo install --locked cargo-binstall
+cargo binstall --no-confirm cargo-deny cargo-nextest prek taplo-cli typos-cli
+prek install
+```
+
+Run git and editors (Zed) from inside the box so hooks and rust-analyzer see the toolchain.
