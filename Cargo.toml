@@ -1,0 +1,37 @@
+[workspace]
+resolver = "3"
+members = ["crate"]
+
+[workspace.package]
+edition = "2024"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/byrne-games/foundation"
+
+[workspace.dependencies]
+bevy = { version = "0.20", default-features = false }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+# Bevy systems routinely take many params, complex queries and params by value
+too_many_arguments = "allow"
+type_complexity = "allow"
+needless_pass_by_value = "allow"
+module_name_repetitions = "allow"
+
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 3
+
+[profile.release]
+lto = "thin"
+
+[profile.dist]
+inherits = "release"
+lto = "fat"
+codegen-units = 1
+strip = true
