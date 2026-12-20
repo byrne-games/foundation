@@ -1,0 +1,5 @@
+exclude = ["target/**"]
+
+[formatting]
+indent_string = "  "
+reorder_keys = false

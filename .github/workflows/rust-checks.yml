@@ -26,13 +26,22 @@ jobs:
 
       - uses: taiki-e/install-action@v2
         with:
-          tool: cargo-nextest
+          tool: cargo-nextest,cargo-deny,taplo-cli,typos-cli
 
-      - name: Format
+      - name: Rust format
         run: cargo fmt --all --check
+
+      - name: TOML format
+        run: taplo fmt --check
+
+      - name: Spelling
+        run: typos
 
       - name: Clippy
         run: cargo clippy --workspace --all-targets --locked -- -D warnings
+
+      - name: Dependency licenses, bans and sources
+        run: cargo deny --locked check licenses bans sources
 
       - name: Tests
         run: cargo nextest run --workspace --locked --no-tests=pass
