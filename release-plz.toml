@@ -1,0 +1,7 @@
+[workspace]
+release_always = false
+
+[[package]]
+name = "foundation"
+git_only = true
+git_tag_name = "v{{ version }}"
