@@ -1,0 +1,13 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  release-plz:
+    uses: ./.github/workflows/release-plz.yml
+    secrets: inherit
