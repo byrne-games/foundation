@@ -20,6 +20,9 @@ pub struct FoundationPlugins {
 
 impl FoundationPlugins {
     /// Sets up the shared plugins for the game called `application`.
+    ///
+    /// `application` becomes a folder name, so it must be valid in a path. Changing it after
+    /// release loses access to existing saves.
     #[must_use]
     pub fn new(application: &'static str) -> Self {
         Self { application }

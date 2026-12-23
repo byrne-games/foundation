@@ -33,6 +33,9 @@ impl AppPaths {
     ///
     /// Returns `None` if there are none, such as on the web.
     ///
+    /// `application` becomes a folder name, so it must be valid in a path. Changing it after
+    /// release loses access to existing saves.
+    ///
     /// Linux folder names use only the game's name, in lowercase without spaces, so two
     /// games with the same name share folders there.
     #[must_use]
@@ -73,13 +76,17 @@ impl AppPaths {
 
 /// Creates the game's folders and inserts [`AppPaths`] as a resource.
 ///
-/// If there are no standard folders, or they can't be created, this logs a warning and
-/// doesn't insert [`AppPaths`]. Systems that must run anyway should take
+/// If the folders can't be created, this logs a warning and still inserts [`AppPaths`], so
+/// the folders may not exist and reads and writes can fail.
+///
+/// [`AppPaths`] is only missing when the platform has no standard folders, such as on the
+/// web, which also logs a warning. Systems that must run there should take
 /// `Option<Res<AppPaths>>`.
 ///
 /// Add it after Bevy's `DefaultPlugins`, which start logging, or the warning is lost.
 pub struct PathsPlugin {
-    /// The game's name, used in the folder names.
+    /// The game's name. It becomes a folder name, so it must be valid in a path. Changing it
+    /// after release loses access to existing saves.
     pub application: &'static str,
 }
 
@@ -92,12 +99,16 @@ impl Plugin for PathsPlugin {
             );
             return;
         };
-        if let Err(error) = paths.create_all() {
-            warn!("could not create folders for {}: {error}", self.application);
-            return;
-        }
-        app.insert_resource(paths);
+        create_and_insert(app, paths);
     }
+}
+
+/// Creates the folders in `paths` and inserts it as a resource, even if creation fails.
+fn create_and_insert(app: &mut App, paths: AppPaths) {
+    if let Err(error) = paths.create_all() {
+        warn!("could not create the game's folders: {error}");
+    }
+    app.insert_resource(paths);
 }
 
 #[cfg(test)]
@@ -132,7 +143,42 @@ mod tests {
 
     #[test]
     #[cfg(target_os = "linux")]
-    fn new_finds_folders_on_linux() {
-        assert!(AppPaths::new("My Game").is_some());
+    fn new_uses_the_game_name_on_linux() {
+        let paths = AppPaths::new("My Game").expect("Linux has standard folders");
+
+        assert!(paths.config_dir.ends_with("mygame"));
+        assert!(paths.saves_dir.ends_with("mygame/saves"));
+        assert!(paths.logs_dir.ends_with("mygame/logs"));
+    }
+
+    #[test]
+    fn create_and_insert_creates_folders_and_inserts_paths() -> io::Result<()> {
+        let temp = tempfile::tempdir()?;
+        let paths = AppPaths::from_base(temp.path());
+        let mut app = App::new();
+
+        create_and_insert(&mut app, paths.clone());
+
+        assert!(paths.config_dir.is_dir());
+        assert!(paths.saves_dir.is_dir());
+        assert!(paths.logs_dir.is_dir());
+        assert_eq!(app.world().get_resource::<AppPaths>(), Some(&paths));
+        Ok(())
+    }
+
+    #[test]
+    fn create_and_insert_inserts_paths_when_creation_fails() -> io::Result<()> {
+        let temp = tempfile::tempdir()?;
+        // Nothing can be created under a regular file, so create_all must fail.
+        let file = temp.path().join("file");
+        fs::write(&file, "")?;
+        let paths = AppPaths::from_base(&file);
+        assert!(paths.create_all().is_err());
+        let mut app = App::new();
+
+        create_and_insert(&mut app, paths.clone());
+
+        assert_eq!(app.world().get_resource::<AppPaths>(), Some(&paths));
+        Ok(())
     }
 }
