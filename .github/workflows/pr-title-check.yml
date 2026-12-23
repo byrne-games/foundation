@@ -18,3 +18,19 @@ jobs:
           subjectPattern: ^(?![A-Z]).+$
           subjectPatternError: |
             The subject "{subject}" in "{title}" must start with a lowercase letter.
+
+      - name: No AI attribution
+        if: github.event.pull_request.user.login != 'dependabot[bot]'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PATTERN: '@anthropic\.com|@openai\.com|@aider\.chat|cursoragent@cursor\.com|copilot@users\.noreply\.github\.com|copilot-swe-agent|devin-ai-integration|gemini-code-assist|^claude-session:|generated (with|by) \[?(claude|copilot|codex|cursor|gemini)'
+        run: |
+          commits=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/commits" \
+            --jq '.[] | .commit.author.email, .commit.committer.email, .commit.message')
+          if printf '%s\n' "$PR_TITLE" "$PR_BODY" "$commits" | grep -E -i -n -- "$PATTERN"; then
+            echo "::error::Commits and PRs must not list an AI as author or co-author."
+            exit 1
+          fi
