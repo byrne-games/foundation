@@ -8,7 +8,9 @@ license = "MIT OR Apache-2.0"
 repository = "https://github.com/byrne-games/foundation"
 
 [workspace.dependencies]
-bevy = { version = "0.20", default-features = false }
+bevy = { version = "0.20", default-features = false, features = ["bevy_log"] }
+directories = "6"
+tempfile = "3"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
