@@ -23,7 +23,7 @@ Everything runs inside the `gamedev` distrobox:
 distrobox assemble create --file distrobox.ini
 distrobox enter gamedev
 cargo install --locked cargo-binstall
-cargo binstall --no-confirm cargo-deny cargo-nextest prek taplo-cli typos-cli
+cargo binstall --no-confirm bacon cargo-deny cargo-nextest prek taplo-cli typos-cli
 prek install
 ```
 
