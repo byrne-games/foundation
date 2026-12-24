@@ -22,9 +22,9 @@ Everything runs inside the `gamedev` distrobox:
 ```sh
 distrobox assemble create --file distrobox.ini
 distrobox enter gamedev
-cargo install --locked cargo-binstall
-cargo binstall --no-confirm bacon cargo-deny cargo-nextest prek taplo-cli typos-cli
-prek install
+just setup
 ```
+
+Run `just check` before pushing. It runs the same checks as CI.
 
 Run git and editors (Zed) from inside the box so hooks and rust-analyzer see the toolchain.
