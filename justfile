@@ -11,7 +11,7 @@ setup:
 # Check formatting, lints and dependencies.
 lint:
     prek run --all-files
-    cargo clippy --workspace --all-targets --locked -- -D warnings
+    CARGO_BUILD_WARNINGS=deny cargo clippy --workspace --all-targets --locked -- -D warnings
     cargo deny --locked check licenses bans sources
 
 # Run all the tests.
