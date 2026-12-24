@@ -16,6 +16,10 @@ allow = [
   "Zlib",
 ]
 confidence-threshold = 0.9
+exceptions = [
+  # Pulled in by `directories`
+  { crate = "option-ext", allow = ["MPL-2.0"] },
+]
 
 [bans]
 multiple-versions = "warn"
