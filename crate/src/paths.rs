@@ -12,6 +12,8 @@ use bevy::{
 };
 use directories::ProjectDirs;
 
+use crate::AppName;
+
 const ORGANISATION: &str = "Byrne Games";
 
 /// The folders a game reads from and writes to.
@@ -33,14 +35,11 @@ impl AppPaths {
     ///
     /// Returns `None` if there are none, such as on the web.
     ///
-    /// `application` becomes a folder name, so it must be valid in a path. Changing it after
-    /// release loses access to existing saves.
-    ///
     /// Linux folder names use only the game's name, in lowercase without spaces, so two
     /// games with the same name share folders there.
     #[must_use]
-    pub fn new(application: &str) -> Option<Self> {
-        let dirs = ProjectDirs::from("", ORGANISATION, application)?;
+    pub fn new(application: AppName) -> Option<Self> {
+        let dirs = ProjectDirs::from("", ORGANISATION, application.as_str())?;
         Some(Self {
             config_dir: dirs.config_dir().to_path_buf(),
             saves_dir: dirs.data_dir().join("saves"),
@@ -85,9 +84,8 @@ impl AppPaths {
 ///
 /// Add it after Bevy's `DefaultPlugins`, which start logging, or the warning is lost.
 pub struct PathsPlugin {
-    /// The game's name. It becomes a folder name, so it must be valid in a path. Changing it
-    /// after release loses access to existing saves.
-    pub application: &'static str,
+    /// The name the game's folders are created under.
+    pub application: AppName,
 }
 
 impl Plugin for PathsPlugin {
@@ -95,7 +93,7 @@ impl Plugin for PathsPlugin {
         let Some(paths) = AppPaths::new(self.application) else {
             warn!(
                 "no standard folders for {} on this platform",
-                self.application
+                self.application.as_str()
             );
             return;
         };
@@ -144,7 +142,7 @@ mod tests {
     #[test]
     #[cfg(target_os = "linux")]
     fn new_uses_the_game_name_on_linux() {
-        let paths = AppPaths::new("My Game").expect("Linux has standard folders");
+        let paths = AppPaths::new(AppName::new("My Game")).expect("Linux has standard folders");
 
         assert!(paths.config_dir.ends_with("mygame"));
         assert!(paths.saves_dir.ends_with("mygame/saves"));
