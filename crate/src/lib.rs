@@ -6,6 +6,8 @@ use bevy::app::{PluginGroup, PluginGroupBuilder};
 
 pub use paths::{AppPaths, PathsPlugin};
 
+mod name;
+
 /// All shared plugins. Add them after Bevy's `DefaultPlugins`, so logging has started.
 ///
 /// ```no_run
