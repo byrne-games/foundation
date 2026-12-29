@@ -44,7 +44,6 @@ impl AppName {
 /// Whether `name` works as a folder name on every platform.
 fn is_valid(name: &str) -> bool {
     let not_empty = !name.is_empty();
-    // `|c|` is a small function: it runs once for each character.
     let allowed = name
         .chars()
         .all(|c| !c.is_control() && !FORBIDDEN.contains(&c));
