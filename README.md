@@ -22,9 +22,15 @@ Everything runs inside the `gamedev` distrobox:
 ```sh
 distrobox assemble create --file distrobox.ini
 distrobox enter gamedev
-just setup
 ```
 
-Run `just check` before pushing. It runs the same checks as CI.
+Install [mise](https://mise.jdx.dev/getting-started.html) and activate it in your shell. Then, in this folder:
+
+```sh
+mise trust
+mise run setup
+```
+
+Run `mise run check` before pushing. It runs the same checks as CI.
 
 Run git and editors (Zed) from inside the box so hooks and rust-analyzer see the toolchain.

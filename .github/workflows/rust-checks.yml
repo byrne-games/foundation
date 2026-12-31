@@ -10,6 +10,9 @@ jobs:
   check:
     name: check
     runs-on: ubuntu-latest
+    env:
+      # Only used locally, and slow to build from source.
+      MISE_DISABLE_TOOLS: cargo:bacon
     steps:
       - uses: actions/checkout@v7
 
@@ -24,23 +27,10 @@ jobs:
 
       - uses: Swatinem/rust-cache@v2
 
-      - uses: taiki-e/install-action@v2
-        with:
-          tool: cargo-nextest,cargo-deny,prek,taplo-cli,typos-cli
+      - uses: jdx/mise-action@v5
 
-      - name: Pre-commit hooks
-        run: prek run --all-files
+      - name: Lint
+        run: mise run lint
 
-      - name: Clippy
-        run: cargo clippy --workspace --all-targets --locked -- -D warnings
-        env:
-          CARGO_BUILD_WARNINGS: deny
-
-      - name: Dependency licenses, bans and sources
-        run: cargo deny --locked check licenses bans sources
-
-      - name: Tests
-        run: cargo nextest run --workspace --locked --no-tests=pass
-
-      - name: Doc tests
-        run: cargo test --workspace --doc --locked
+      - name: Test
+        run: mise run test
