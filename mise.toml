@@ -1,0 +1,33 @@
+min_version = "2026.12.22"
+
+[tools]
+"cargo:bacon" = "3.27.0"
+cargo-deny = "0.22.3"
+cargo-nextest = "0.9.155"
+prek = "0.6.2"
+taplo = "0.10.0"
+typos = "1.53.0"
+
+[tasks.setup]
+description = "Install the tools and Git hooks"
+run = "prek install"
+
+[tasks.lint]
+description = "Check formatting, lints and dependencies"
+env = { CARGO_BUILD_WARNINGS = "deny" }
+run = [
+  "prek run --all-files",
+  "cargo clippy --workspace --all-targets --locked -- -D warnings",
+  "cargo deny --locked check licenses bans sources",
+]
+
+[tasks.test]
+description = "Run all the tests"
+run = [
+  "cargo nextest run --workspace --locked --no-tests=pass",
+  "cargo test --workspace --doc --locked",
+]
+
+[tasks.check]
+description = "Run everything CI runs"
+run = [{ task = "lint" }, { task = "test" }]
