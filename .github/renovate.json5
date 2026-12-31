@@ -1,0 +1,54 @@
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  extends: ["config:recommended"],
+
+  // Mondays only, for versions that are at least a week old.
+  timezone: "Europe/Dublin",
+  schedule: ["* * * * 1"],
+  minimumReleaseAge: "7 days",
+
+  semanticCommits: "enabled",
+  "pre-commit": { enabled: true },
+
+  // Later rules override earlier ones.
+  packageRules: [
+    {
+      matchPackageNames: ["*"],
+      semanticCommitType: "build",
+    },
+    {
+      matchManagers: ["github-actions"],
+      semanticCommitType: "ci",
+      groupName: "github actions",
+    },
+    {
+      matchIsBreaking: false,
+      automerge: true,
+    },
+    {
+      matchManagers: ["cargo"],
+      matchIsBreaking: false,
+      groupName: "crates",
+    },
+    {
+      matchManagers: ["mise", "pre-commit"],
+      matchIsBreaking: false,
+      groupName: "development tools",
+    },
+    {
+      // Bevy can break games in any release, so always review it.
+      matchManagers: ["cargo"],
+      matchPackageNames: ["bevy", "/^bevy_/"],
+      groupName: "bevy",
+      automerge: false,
+    },
+    {
+      // nextest's Git tags have a prefix that Renovate can't read.
+      matchManagers: ["mise"],
+      matchDepNames: ["cargo-nextest"],
+      overrideDatasource: "crate",
+      overridePackageName: "cargo-nextest",
+      versioning: "semver",
+    },
+  ],
+}
