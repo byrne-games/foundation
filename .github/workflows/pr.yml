@@ -11,8 +11,3 @@ permissions:
 jobs:
   title:
     uses: ./.github/workflows/pr-title-check.yml
-
-  dependabot:
-    if: github.event.pull_request.user.login == 'dependabot[bot]'
-    uses: ./.github/workflows/dependabot-auto-merge.yml
-    secrets: inherit
